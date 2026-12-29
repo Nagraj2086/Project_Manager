@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} | Task Details{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <a href="{% url 'project_board' task.project.pk %}" class="text-sm text-indigo-600 hover:underline">&larr; Back to {{ task.project.name }}</a>
+    
+    <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm mt-4">
+        <div class="flex justify-between items-start">
+            <h1 class="text-2xl font-bold text-gray-900">{{ task.title }}</h1>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">{{ task.get_status_display }}</span>
+        </div>
+        <p class="text-gray-700 mt-4">{{ task.description|default:"No description provided." }}</p>
+        <p class="text-xs text-gray-500 mt-4">Assigned to: <strong>{{ task.assigned_to.username|default:"Unassigned" }}</strong></p>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="mt-8">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Comments ({{ task.comments.count }})</h2>
+        
+        <form method="post" class="mb-6">
+            {% csrf_token %}
+            <textarea name="text" rows="3" placeholder="Write a comment..." required class="w-full rounded-md border border-gray-300 p-3 text-sm"></textarea>
+            <button type="submit" class="mt-2 bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700">Post Comment</button>
+        </form>
+
+        <div class="space-y-4">
+            {% for comment in task.comments.all %}
+            <div class="bg-white p-4 rounded-lg border border-gray-200">
+                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                    <strong class="text-gray-800">{{ comment.author.username }}</strong>
+                    <span>{{ comment.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <p class="text-sm text-gray-700">{{ comment.text }}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500">No comments yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

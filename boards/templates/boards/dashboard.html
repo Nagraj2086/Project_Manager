@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Project Manager{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Create Project Form -->
+    <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm h-fit">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Create New Project</h2>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Project Name</label>
+                <input type="text" name="name" required class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Description</label>
+                <textarea name="description" rows="3" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-indigo-700">
+                Create Project
+            </button>
+        </form>
+    </div>
+
+    <!-- Project List -->
+    <div class="lg:col-span-2 space-y-4">
+        <h2 class="text-xl font-bold text-gray-900">Your Projects</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for project in projects %}
+            <a href="{% url 'project_board' project.pk %}" class="block bg-white p-5 rounded-lg border border-gray-200 shadow-sm hover:border-indigo-400 transition">
+                <h3 class="font-semibold text-lg text-gray-900">{{ project.name }}</h3>
+                <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ project.description|default:"No description" }}</p>
+                <p class="text-xs text-gray-400 mt-4">Owner: {{ project.owner.username }}</p>
+            </a>
+            {% empty %}
+            <p class="text-sm text-gray-500">No projects yet. Create one on the left!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
